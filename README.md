@@ -32,6 +32,7 @@ The demo uses a hybrid architecture where:
 - ✅ Chat with LLMs via LiteLLM proxy
 - ✅ Lakera AI security guardrails (prompt injection, PII detection, etc.)
 - ✅ Interactive chat mode and single-message mode
+- ✅ Browser UI (ChatGPT-style) for testing the same flows in a browser
 - ✅ Automatic proxy server management
 - ✅ Clear error messages for guardrail violations
 - ✅ Extensible architecture for tools and agentic scenarios
@@ -137,6 +138,18 @@ In interactive mode:
 - Type your messages and press Enter
 - Type `quit`, `exit`, or `q` to end the session
 - Type `reset` to clear conversation history
+
+### Browser UI
+
+Run a simple full-screen ChatGPT-style chat in your browser (same proxy and Lakera guardrails as the CLI):
+
+```bash
+python cli.py ui
+```
+
+The CLI will ensure the proxy is running, start a local UI server, and open the page in your browser. Use the same tests as the CLI; guardrail violations are shown in the UI. Stop the server with Ctrl+C.
+
+Options: `-c, --config`, `-m, --model`, `--no-guardrails`, `-p, --port` (default: 8765).
 
 ### Proxy Management
 

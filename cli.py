@@ -4,6 +4,7 @@
 import argparse
 import os
 import sys
+import webbrowser
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -11,6 +12,7 @@ from dotenv import load_dotenv
 from src.chat import ChatSession
 from src.client import ProxyClient
 from src.proxy_manager import ProxyManager
+from src.ui_server import run_ui_server
 
 # Load environment variables from .env file
 load_dotenv()
@@ -176,6 +178,55 @@ def chat_command(args: argparse.Namespace) -> int:
         return 0
 
 
+def ui_command(args: argparse.Namespace) -> int:
+    """Handle the ui command: start browser chat UI and proxy requests to LiteLLM.
+
+    Args:
+        args: Parsed command line arguments
+
+    Returns:
+        Exit code (0 for success, non-zero for error)
+    """
+    if not check_env_vars():
+        return 1
+
+    config_path = args.config or "config.yaml"
+    litellm_path = Path("litellm") if Path("litellm").exists() else None
+
+    proxy_manager = ProxyManager(
+        config_path=config_path,
+        litellm_path=str(litellm_path) if litellm_path else None,
+    )
+
+    if not proxy_manager.ensure_running():
+        print("Failed to start LiteLLM proxy server.")
+        return 1
+
+    port = getattr(args, "port", 8765)
+    model = args.model or "gpt-3.5-turbo"
+    guardrails = ["lakera-guard"] if not getattr(args, "no_guardrails", False) else []
+
+    server = run_ui_server(
+        host="127.0.0.1",
+        port=port,
+        proxy_url=proxy_manager.PROXY_URL,
+        model=model,
+        guardrails=guardrails,
+        api_key="dummy-key",
+    )
+
+    url = f"http://127.0.0.1:{port}/"
+    print(f"UI at {url}")
+    print("Press Ctrl+C to stop.")
+    webbrowser.open(url)
+
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
 def main() -> int:
     """Main entry point for the CLI.
 
@@ -219,6 +270,33 @@ def main() -> int:
         help="Disable Lakera guardrails (not recommended)",
     )
 
+    # Browser UI command
+    ui_parser = subparsers.add_parser("ui", help="Open ChatGPT-style chat UI in the browser")
+    ui_parser.add_argument(
+        "--config",
+        "-c",
+        help="Path to LiteLLM config.yaml file (default: config.yaml)",
+    )
+    ui_parser.add_argument(
+        "--model",
+        "-m",
+        default="gpt-3.5-turbo",
+        help="Model to use (default: gpt-3.5-turbo)",
+    )
+    ui_parser.add_argument(
+        "--no-guardrails",
+        action="store_true",
+        dest="no_guardrails",
+        help="Disable Lakera guardrails (not recommended)",
+    )
+    ui_parser.add_argument(
+        "--port",
+        "-p",
+        type=int,
+        default=8765,
+        help="Port for the UI server (default: 8765)",
+    )
+
     # Proxy management commands
     proxy_parser = subparsers.add_parser("proxy", help="Manage LiteLLM proxy server")
     proxy_subparsers = proxy_parser.add_subparsers(dest="proxy_action", help="Proxy action")
@@ -242,6 +320,8 @@ def main() -> int:
 
     if args.command == "chat":
         return chat_command(args)
+    elif args.command == "ui":
+        return ui_command(args)
     elif args.command == "proxy":
         return proxy_command(args)
     else:
