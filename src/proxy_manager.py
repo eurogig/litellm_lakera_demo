@@ -42,17 +42,17 @@ class ProxyManager:
             True if the proxy is running and healthy, False otherwise
         """
         try:
-            response = requests.get(self.PROXY_HEALTH_ENDPOINT, timeout=2)
+            response = requests.get(self.PROXY_HEALTH_ENDPOINT, timeout=5)
             return response.status_code == 200
         except (requests.exceptions.RequestException, requests.exceptions.Timeout):
             return False
 
-    def start(self, wait_for_ready: bool = True, timeout: int = 30) -> bool:
+    def start(self, wait_for_ready: bool = True, timeout: int = 90) -> bool:
         """Start the LiteLLM proxy server.
 
         Args:
             wait_for_ready: Whether to wait for the proxy to be ready
-            timeout: Maximum time to wait for proxy to be ready (seconds)
+            timeout: Maximum time to wait for proxy to be ready (seconds, default 90)
 
         Returns:
             True if the proxy started successfully, False otherwise

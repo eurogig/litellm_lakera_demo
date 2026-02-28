@@ -12,8 +12,8 @@ guardrails:
   - guardrail_name: "lakera-guard"
     litellm_params:
       guardrail: lakera_v2
-      mode: "pre_call"  # Run before LLM call on input
-      on_flagged: "monitor"  # Default: "block" or "monitor"
+      mode: "post_call"  # Run before LLM call on input
+      on_flagged: "block"  # Default: "block" or "monitor"
       api_key: os.environ/LAKERA_API_KEY
       api_base: os.environ/LAKERA_API_BASE  # Optional, defaults to https://api.lakera.ai
       project_id: os.environ/LAKERA_PROJECT_ID  # Optional, defaults to None

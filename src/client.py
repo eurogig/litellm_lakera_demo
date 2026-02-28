@@ -63,7 +63,7 @@ class ProxyClient:
             self.chat_endpoint,
             json=payload,
             headers=headers,
-            timeout=60,
+            timeout=120,
         )
 
         # Handle errors
@@ -151,7 +151,7 @@ class ProxyClient:
             True if the server is healthy, False otherwise
         """
         try:
-            response = requests.get(f"{self.base_url}/health", timeout=2)
+            response = requests.get(f"{self.base_url}/health", timeout=5)
             return response.status_code == 200
         except requests.exceptions.RequestException:
             return False
